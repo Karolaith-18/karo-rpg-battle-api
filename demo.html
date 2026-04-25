@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌸 KARO RPG Battle - API</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose:     #e8578a;
+    --rose-l:   #f49fc3;
+    --rose-d:   #b03068;
+    --lavender: #c084d4;
+    --lav-l:    #e8c4f4;
+    --mint:     #5dc8a8;
+    --peach:    #f4a070;
+    --sky:      #74b8e8;
+    --dark:     #1a0f1e;
+    --darker:   #130b18;
+    --panel:    #221228;
+    --panel2:   #2a1834;
+    --text:     #f0d8f4;
+    --muted:    #9878a8;
+    --border:   rgba(232,87,138,0.28);
+    --border-l: rgba(232,87,138,0.12);
+    --green:    #5dc8a8;
+    --red:      #e05878;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    font-family:'Lato',sans-serif; background:var(--darker); color:var(--text);
+    min-height:100vh;
+    background-image:
+      radial-gradient(ellipse 90% 55% at 50% -5%, rgba(192,132,212,0.18), transparent),
+      radial-gradient(ellipse 60% 40% at 90% 100%, rgba(232,87,138,0.10), transparent),
+      url("data:image/svg+xml,%3Csvg width='52' height='52' viewBox='0 0 52 52' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M26 2 C26 2 28 8 26 10 C24 8 26 2 26 2Z M26 42 C26 42 28 48 26 50 C24 48 26 42 26 42Z M2 26 C2 26 8 28 10 26 C8 24 2 26 2 26Z M42 26 C42 26 48 28 50 26 C48 24 42 26 42 26Z' fill='%23e8578a' fill-opacity='0.04'/%3E%3C/svg%3E");
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align:center; padding:52px 24px 36px;
+    border-bottom:1px solid var(--border);
+    position:relative; overflow:hidden;
+    background:linear-gradient(180deg, rgba(192,132,212,0.08) 0%, transparent 100%);
+  }
+  .header::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(232,87,138,0.13), transparent);
+    pointer-events:none;
+  }
+  .header-sparkles { font-size:1.5rem; letter-spacing:6px; margin-bottom:10px; opacity:.7; }
+  .header h1 {
+    font-family:'Playfair Display',serif; font-size:clamp(1.8rem,4.5vw,3.2rem); font-weight:900;
+    background:linear-gradient(135deg, var(--rose) 0%, var(--lav-l) 45%, var(--rose-l) 80%, var(--lavender) 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    letter-spacing:1px;
+  }
+  .header-sub { color:var(--muted); font-size:1rem; margin-top:8px; font-style:italic; font-weight:300; }
+  .badge {
+    display:inline-block; margin-top:14px;
+    background:linear-gradient(135deg,rgba(232,87,138,.12),rgba(192,132,212,.12));
+    border:1px solid var(--border); color:var(--rose-l);
+    padding:5px 18px; border-radius:30px; font-size:.78rem; font-family:monospace; letter-spacing:1px;
+  }
+
+  /* ── LAYOUT ── */
+  .layout { max-width:1280px; margin:0 auto; display:grid; grid-template-columns:390px 1fr; min-height:calc(100vh - 220px); }
+  .sidebar { border-right:1px solid var(--border); padding:28px 22px; background:rgba(0,0,0,.18); }
+  .main { padding:30px; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family:'Playfair Display',serif; font-size:.72rem; letter-spacing:3px;
+    color:var(--rose-l); text-transform:uppercase; margin-bottom:16px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .section-title::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--border),transparent); }
+
+  /* ── CARD ── */
+  .card {
+    background:linear-gradient(135deg,var(--panel),var(--panel2));
+    border:1px solid var(--border); border-radius:10px; padding:20px; margin-bottom:16px;
+    box-shadow:0 4px 20px rgba(232,87,138,.05);
+  }
+
+  /* ── FORMS ── */
+  .form-group { margin-bottom:14px; }
+  label { display:block; font-size:.75rem; color:var(--muted); margin-bottom:5px; letter-spacing:1px; text-transform:uppercase; font-weight:700; }
+  input[type=text], select {
+    width:100%; padding:9px 13px;
+    background:rgba(0,0,0,.35); border:1px solid rgba(232,87,138,.22);
+    border-radius:6px; color:var(--text);
+    font-family:'Lato',sans-serif; font-size:.95rem;
+    transition:border-color .2s,box-shadow .2s; outline:none;
+  }
+  input[type=text]:focus, select:focus {
+    border-color:var(--rose); box-shadow:0 0 0 3px rgba(232,87,138,.15);
+  }
+  select option { background:var(--dark); }
+  .stat-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  input[type=range] { width:100%; padding:4px 0; border:none; background:none; cursor:pointer; accent-color:var(--rose); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:10px 22px; border-radius:8px; border:none; cursor:pointer;
+    font-family:'Playfair Display',serif; font-size:.72rem; letter-spacing:1px;
+    transition:all .2s; text-transform:uppercase; font-weight:700;
+  }
+  .btn-rose {
+    background:linear-gradient(135deg,var(--rose-d),var(--rose),var(--rose-l));
+    color:#fff; box-shadow:0 4px 15px rgba(232,87,138,.35);
+  }
+  .btn-rose:hover { filter:brightness(1.1); transform:translateY(-2px); box-shadow:0 6px 20px rgba(232,87,138,.5); }
+  .btn-ghost { background:transparent; color:var(--rose-l); border:1px solid var(--border); }
+  .btn-ghost:hover { border-color:var(--rose); background:rgba(232,87,138,.06); }
+  .btn-edit {
+    background:transparent; color:var(--sky);
+    border:1px solid rgba(116,184,232,.3); padding:6px 11px; font-size:.62rem;
+  }
+  .btn-edit:hover { border-color:var(--sky); background:rgba(116,184,232,.07); }
+  .btn-red { background:transparent; color:#e08898; border:1px solid rgba(224,88,120,.3); padding:6px 12px; font-size:.62rem; }
+  .btn-red:hover { border-color:#e08898; background:rgba(224,88,120,.07); }
+  .btn-battle {
+    width:100%; justify-content:center;
+    background:linear-gradient(135deg,var(--rose-d),var(--rose),var(--lavender));
+    color:#fff; font-size:.9rem; padding:15px;
+    box-shadow:0 0 30px rgba(232,87,138,.35); border-radius:10px;
+  }
+  .btn-battle:hover { filter:brightness(1.1); box-shadow:0 0 45px rgba(192,132,212,.55); transform:translateY(-2px); }
+  .btn:disabled { opacity:.4; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+
+  /* ── CHAR LIST ── */
+  .char-item {
+    background:linear-gradient(135deg,rgba(34,18,40,.9),rgba(42,24,52,.9));
+    border:1px solid var(--border); border-radius:9px; padding:12px 14px; margin-bottom:10px;
+    display:flex; align-items:center; gap:12px;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .char-item:hover { border-color:rgba(232,87,138,.5); box-shadow:0 0 12px rgba(232,87,138,.08); }
+  .char-avatar {
+    width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:1.4rem; flex-shrink:0;
+    border:2px solid rgba(232,87,138,.35);
+    background:linear-gradient(135deg,var(--panel),var(--panel2));
+    box-shadow:0 0 10px rgba(232,87,138,.15);
+  }
+  .char-info { flex:1; min-width:0; }
+  .char-name { font-family:'Playfair Display',serif; font-size:.78rem; color:var(--rose-l); }
+  .char-sub { font-size:.82rem; color:var(--muted); }
+  .char-stats-mini { display:flex; gap:5px; margin-top:5px; flex-wrap:wrap; }
+  .mini-badge {
+    font-size:.68rem; padding:2px 7px; border-radius:20px;
+    background:rgba(232,87,138,.1); color:var(--rose-l);
+    border:1px solid rgba(232,87,138,.18);
+  }
+  .char-actions { display:flex; gap:6px; flex-shrink:0; }
+  .empty-state { text-align:center; padding:36px 16px; color:var(--muted); font-style:italic; }
+  .empty-state .icon { font-size:2.5rem; margin-bottom:10px; }
+
+  /* ── BATTLE ARENA ── */
+  .battle-arena {
+    background:linear-gradient(135deg,var(--panel),var(--panel2));
+    border:1px solid var(--border); border-radius:12px; padding:28px; margin-bottom:24px;
+    box-shadow:0 8px 32px rgba(232,87,138,.07);
+  }
+  .fighter-select { display:grid; grid-template-columns:1fr 60px 1fr; gap:16px; align-items:center; margin-bottom:24px; }
+  .vs-badge {
+    text-align:center; font-family:'Playfair Display',serif; font-size:1.5rem; font-style:italic;
+    background:linear-gradient(135deg,var(--rose),var(--lavender));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    filter:drop-shadow(0 0 10px rgba(232,87,138,.6));
+  }
+  .fighter-card {
+    background:rgba(0,0,0,.25); border:1px solid var(--border); border-radius:10px;
+    padding:14px; text-align:center; min-height:85px;
+    display:flex; align-items:center; justify-content:center; flex-direction:column; gap:4px;
+  }
+  .fighter-card .avatar { font-size:2rem; }
+  .fighter-card .name { font-family:'Playfair Display',serif; font-size:.7rem; color:var(--rose-l); margin-top:5px; }
+  .fighter-card .race { font-size:.8rem; color:var(--muted); }
+
+  /* ── RESULT ── */
+  .battle-result { display:none; margin-top:20px; }
+  .battle-result.show { display:block; animation:fadeIn .5s ease; }
+  .result-victory {
+    background:linear-gradient(135deg,rgba(93,200,168,.08),rgba(192,132,212,.06));
+    border:1px solid rgba(93,200,168,.3); border-radius:12px; padding:26px;
+  }
+  .result-tie { background:rgba(192,132,212,.08); border:1px solid rgba(192,132,212,.3); border-radius:12px; padding:26px; }
+  .result-header { font-family:'Playfair Display',serif; font-size:1.05rem; margin-bottom:16px; }
+  .winner-name { color:var(--rose-l); font-size:1.35rem; }
+  .result-summary { font-style:italic; color:var(--text); line-height:1.75; margin-bottom:20px; font-size:1rem; }
+  .combat-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+  .combat-stat-block { background:rgba(0,0,0,.3); border-radius:9px; padding:16px; border:1px solid var(--border-l); }
+  .combat-stat-block h4 { font-family:'Playfair Display',serif; font-size:.65rem; color:var(--rose-l); margin-bottom:12px; letter-spacing:2px; text-transform:uppercase; }
+  .stat-line { display:flex; justify-content:space-between; font-size:.88rem; margin-bottom:6px; align-items:center; }
+  .stat-line span:first-child { color:var(--muted); }
+  .stat-bar-wrap { height:4px; background:rgba(255,255,255,.05); border-radius:2px; margin-bottom:10px; }
+  .stat-bar { height:100%; border-radius:2px; transition:width .8s ease; }
+  .bar-rose    { background:linear-gradient(90deg,var(--rose-d),var(--rose-l)); }
+  .bar-lav     { background:linear-gradient(90deg,#7a3090,var(--lavender)); }
+  .bar-mint    { background:linear-gradient(90deg,#2a8068,var(--mint)); }
+  .bar-peach   { background:linear-gradient(90deg,#c06030,var(--peach)); }
+  .victor-tag { display:inline-block; padding:3px 12px; border-radius:20px; font-size:.68rem; font-family:'Playfair Display',serif; background:rgba(93,200,168,.15); color:var(--mint); border:1px solid rgba(93,200,168,.35); margin-bottom:8px; }
+  .loser-tag  { display:inline-block; padding:3px 12px; border-radius:20px; font-size:.68rem; font-family:'Playfair Display',serif; background:rgba(224,88,120,.12); color:#e08898; border:1px solid rgba(224,88,120,.3); margin-bottom:8px; }
+  .score-big  { font-family:'Playfair Display',serif; font-size:1.6rem; color:var(--rose-l); }
+  .score-big.loser-score { color:var(--muted); font-size:1.2rem; }
+
+  /* ── DOCS ── */
+  .endpoint-doc { background:var(--panel); border:1px solid var(--border); border-radius:9px; margin-bottom:10px; overflow:hidden; }
+  .endpoint-header { display:flex; align-items:center; gap:10px; padding:11px 16px; cursor:pointer; transition:background .2s; }
+  .endpoint-header:hover { background:rgba(232,87,138,.05); }
+  .method-badge { font-size:.62rem; font-weight:700; padding:3px 9px; border-radius:4px; font-family:monospace; letter-spacing:1px; flex-shrink:0; }
+  .m-get    { background:rgba(116,184,232,.2);  color:#a0d0f8; border:1px solid rgba(116,184,232,.4); }
+  .m-post   { background:rgba(93,200,168,.2);   color:#90e8d0; border:1px solid rgba(93,200,168,.4); }
+  .m-put    { background:rgba(244,160,112,.2);  color:#f8c090; border:1px solid rgba(244,160,112,.4); }
+  .m-delete { background:rgba(224,88,120,.2);   color:#f090a8; border:1px solid rgba(224,88,120,.4); }
+  .endpoint-path { font-family:monospace; font-size:.88rem; color:var(--text); }
+  .endpoint-desc { font-size:.82rem; color:var(--muted); margin-left:auto; }
+  .endpoint-body { padding:14px 16px; border-top:1px solid var(--border-l); display:none; background:rgba(0,0,0,.25); }
+  .endpoint-body.open { display:block; }
+  pre { font-size:.78rem; color:#d0b8e8; overflow-x:auto; line-height:1.6; }
+
+  /* ── TABS ── */
+  .tab-bar { display:flex; border-bottom:1px solid var(--border); margin-bottom:26px; }
+  .tab { padding:10px 22px; font-family:'Playfair Display',serif; font-size:.68rem; letter-spacing:2px; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; transition:all .2s; }
+  .tab.active { color:var(--rose-l); border-bottom-color:var(--rose); }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+
+  /* ── MODAL ── */
+  .modal-overlay { position:fixed; inset:0; background:rgba(13,5,18,.82); display:flex; align-items:center; justify-content:center; z-index:300; opacity:0; pointer-events:none; transition:opacity .25s; }
+  .modal-overlay.open { opacity:1; pointer-events:all; }
+  .modal {
+    background:linear-gradient(135deg,var(--panel),var(--panel2));
+    border:1px solid var(--rose); border-radius:14px; padding:30px;
+    width:460px; max-width:95vw;
+    transform:translateY(20px); transition:transform .25s;
+    box-shadow:0 0 50px rgba(232,87,138,.2);
+  }
+  .modal-overlay.open .modal { transform:translateY(0); }
+  .modal-title { font-family:'Playfair Display',serif; font-size:.85rem; color:var(--rose-l); letter-spacing:2px; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:12px; }
+  .modal-footer { display:flex; gap:10px; margin-top:20px; justify-content:flex-end; }
+
+  /* ── TOAST ── */
+  .toast { position:fixed; bottom:24px; right:24px; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:13px 22px; font-size:.9rem; transform:translateY(80px); transition:transform .3s ease; z-index:400; max-width:320px; box-shadow:0 8px 24px rgba(0,0,0,.4); }
+  .toast.show { transform:translateY(0); }
+  .toast.success { border-left:3px solid var(--mint); }
+  .toast.error   { border-left:3px solid var(--red); }
+
+  @keyframes fadeIn { from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)} }
+  @keyframes pulse  { 0%,100%{opacity:1}50%{opacity:.55} }
+  .loading { animation:pulse 1s infinite; }
+  .victory-flash { animation:victoryAnim .6s ease; }
+  @keyframes victoryAnim { 0%{transform:scale(.95)}60%{transform:scale(1.02)}100%{transform:scale(1)} }
+
+  @media(max-width:900px){
+    .layout{grid-template-columns:1fr}
+    .sidebar{border-right:none;border-bottom:1px solid var(--border)}
+    .combat-grid{grid-template-columns:1fr}
+    .fighter-select{grid-template-columns:1fr 40px 1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-sparkles">✦ ✿ ✦</div>
+  <h1>KARO RPG Battle - API</h1>
+  <div class="header-sub">Gestión de personajes y simulación de batallas</div>
+  <div class="badge">🌸 FastAPI · Python · REST</div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="section-title">✿ Personajes</div>
+
+    <div class="card">
+      <div class="section-title" style="font-size:.65rem">🌸 Crear Personaje</div>
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" id="f-nombre" placeholder="Ej: Seraphina">
+      </div>
+      <div class="form-group">
+        <label>Raza</label>
+        <select id="f-raza">
+          <option value="">— Selecciona —</option>
+          <option>Humano</option><option>Elfo</option><option>Enano</option>
+          <option>Orco</option><option>No-muerto</option><option>Draconiano</option>
+          <option>Mago</option><option>Semielfo</option><option>Hada</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Color de Piel</label>
+        <select id="f-piel">
+          <option value="">— Selecciona —</option>
+          <option>blanco</option><option>moreno</option><option>pálido</option>
+          <option>verde</option><option>azul</option><option>gris</option>
+          <option>dorado</option><option>rojo</option><option>rosado</option>
+        </select>
+      </div>
+      <div class="stat-row">
+        <div class="form-group">
+          <label>Fuerza <span id="v-fuerza" style="color:var(--rose-l)">50</span></label>
+          <input type="range" id="f-fuerza" min="1" max="100" value="50">
+        </div>
+        <div class="form-group">
+          <label>Agilidad <span id="v-agilidad" style="color:var(--rose-l)">50</span></label>
+          <input type="range" id="f-agilidad" min="1" max="100" value="50">
+        </div>
+        <div class="form-group">
+          <label>Magia <span id="v-magia" style="color:var(--rose-l)">50</span></label>
+          <input type="range" id="f-magia" min="1" max="100" value="50">
+        </div>
+        <div class="form-group">
+          <label>Conocimiento <span id="v-conocimiento" style="color:var(--rose-l)">50</span></label>
+          <input type="range" id="f-conocimiento" min="1" max="100" value="50">
+        </div>
+      </div>
+      <button class="btn btn-rose" onclick="crearPersonaje()">🌸 Crear Personaje</button>
+    </div>
+
+    <div class="section-title">✿ Roster <span id="char-count" style="font-family:monospace;font-size:.8rem;color:var(--muted)">(0)</span></div>
+    <div id="charList"><div class="empty-state"><div class="icon">🏰</div>No hay personajes aún</div></div>
+  </aside>
+
+  <main class="main">
+    <div class="tab-bar">
+      <div class="tab active" onclick="setTab('arena')">⚔️ Arena de Batalla</div>
+      <div class="tab" onclick="setTab('docs')">📜 Documentación API</div>
+    </div>
+
+    <div class="tab-content active" id="tab-arena">
+      <div class="battle-arena">
+        <div class="section-title">✦ Selección de Combatientes</div>
+        <div class="fighter-select">
+          <div>
+            <label style="margin-bottom:6px;display:block">Combatiente 1</label>
+            <select id="b-p1" onchange="updateFighters()"><option value="">— Elige un guerrero —</option></select>
+            <div class="fighter-card" id="fc1" style="margin-top:10px">
+              <span style="color:var(--muted);font-size:.85rem">Sin seleccionar</span>
+            </div>
+          </div>
+          <div class="vs-badge">VS</div>
+          <div>
+            <label style="margin-bottom:6px;display:block">Combatiente 2</label>
+            <select id="b-p2" onchange="updateFighters()"><option value="">— Elige un guerrero —</option></select>
+            <div class="fighter-card" id="fc2" style="margin-top:10px">
+              <span style="color:var(--muted);font-size:.85rem">Sin seleccionar</span>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-battle" id="battleBtn" onclick="simularBatalla()" disabled>✨ ¡INICIAR BATALLA!</button>
+      </div>
+      <div class="battle-result" id="battleResult"><div id="resultInner"></div></div>
+    </div>
+
+    <div class="tab-content" id="tab-docs">
+      <div class="section-title">✿ Endpoints de la API</div>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:20px">
+        Base URL: <code style="color:var(--rose-l);font-family:monospace">http://localhost:8000</code>
+        &nbsp;·&nbsp; Swagger: <code style="color:var(--rose-l);font-family:monospace">http://localhost:8000/docs</code>
+      </p>
+      <div id="endpointDocs"></div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL EDITAR -->
+<div class="modal-overlay" id="editModal" onclick="cerrarModal(event)">
+  <div class="modal">
+    <div class="modal-title">✿ Editar Personaje</div>
+    <input type="hidden" id="edit-id">
+    <div class="form-group">
+      <label>Nombre</label>
+      <input type="text" id="edit-nombre">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group">
+        <label>Raza</label>
+        <select id="edit-raza">
+          <option>Humano</option><option>Elfo</option><option>Enano</option>
+          <option>Orco</option><option>No-muerto</option><option>Draconiano</option>
+          <option>Mago</option><option>Semielfo</option><option>Hada</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Color de Piel</label>
+        <select id="edit-piel">
+          <option>blanco</option><option>moreno</option><option>pálido</option>
+          <option>verde</option><option>azul</option><option>gris</option>
+          <option>dorado</option><option>rojo</option><option>rosado</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group">
+        <label>Fuerza <span id="ev-fuerza" style="color:var(--rose-l)">50</span></label>
+        <input type="range" id="edit-fuerza" min="1" max="100" value="50" oninput="document.getElementById('ev-fuerza').textContent=this.value">
+      </div>
+      <div class="form-group">
+        <label>Agilidad <span id="ev-agilidad" style="color:var(--rose-l)">50</span></label>
+        <input type="range" id="edit-agilidad" min="1" max="100" value="50" oninput="document.getElementById('ev-agilidad').textContent=this.value">
+      </div>
+      <div class="form-group">
+        <label>Magia <span id="ev-magia" style="color:var(--rose-l)">50</span></label>
+        <input type="range" id="edit-magia" min="1" max="100" value="50" oninput="document.getElementById('ev-magia').textContent=this.value">
+      </div>
+      <div class="form-group">
+        <label>Conocimiento <span id="ev-conocimiento" style="color:var(--rose-l)">50</span></label>
+        <input type="range" id="edit-conocimiento" min="1" max="100" value="50" oninput="document.getElementById('ev-conocimiento').textContent=this.value">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('editModal').classList.remove('open')">Cancelar</button>
+      <button class="btn btn-rose" onclick="guardarEdicion()">🌸 Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let db = {};
+const raceEmoji = {'Humano':'🧑','Elfo':'🧝','Enano':'⛏️','Orco':'👹','No-muerto':'💀','Draconiano':'🐉','Mago':'🧙','Semielfo':'🧚','Hada':'🧚‍♀️','Humano no-muerto':'💀','Elfa no-muerta':'🧟'};
+const getEmoji = r => raceEmoji[r] || '⚔️';
+
+const defaults = [
+  {nombre:'Seraphina',color_piel:'rosado',raza:'Hada',fuerza:55,agilidad:90,magia:95,conocimiento:80},
+  {nombre:'Kara',color_piel:'moreno',raza:'Semielfo',fuerza:75,agilidad:80,magia:70,conocimiento:85},
+  {nombre:'Drakon',color_piel:'verde',raza:'Draconiano',fuerza:95,agilidad:60,magia:50,conocimiento:65},
+];
+defaults.forEach(d => { const id = genId(); db[id] = {id,...d}; });
+
+function genId() { return 'xxxxxxxx'.replace(/x/g,()=>Math.floor(Math.random()*16).toString(16)); }
+
+function calcularStats(p) {
+  const fisico  = p.fuerza*1.5 + p.agilidad*0.5;
+  const magico  = p.magia*1.8  + p.conocimiento*0.7;
+  const evasion = p.agilidad*0.4;
+  const estrategia = p.conocimiento*0.3;
+  const varianza = 0.9 + Math.random()*0.2;
+  return {
+    poder_fisico:+fisico.toFixed(2), poder_magico:+magico.toFixed(2),
+    evasion:+evasion.toFixed(2), estrategia:+estrategia.toFixed(2),
+    estilo_combate: fisico>=magico?'físico':'mágico',
+    puntaje_final: +((Math.max(fisico,magico)+evasion+estrategia)*varianza).toFixed(2)
+  };
+}
+
+const API = {
+  crearPersonaje(data) { const id=genId(); db[id]={id,...data}; return db[id]; },
+  actualizarPersonaje(id,data) { if(!db[id]) throw new Error('No encontrado'); Object.assign(db[id],data); return db[id]; },
+  eliminarPersonaje(id) { if(!db[id]) throw new Error('No encontrado'); const n=db[id].nombre; delete db[id]; return n; },
+  simularBatalla(id1,id2) {
+    if(!db[id1]||!db[id2]) throw new Error('Personaje no encontrado');
+    if(id1===id2) throw new Error('Un personaje no puede luchar contra sí mismo');
+    const p1=db[id1],p2=db[id2];
+    const s1=calcularStats(p1),s2=calcularStats(p2);
+    const diff=Math.abs(s1.puntaje_final-s2.puntaje_final);
+    if(diff<0.01) return {resultado:'EMPATE'};
+    const [g,pe,sg,sp]=s1.puntaje_final>s2.puntaje_final?[p1,p2,s1,s2]:[p2,p1,s2,s1];
+    const margen=diff<20?'ajustada':diff<60?'clara':'aplastante';
+    return {resultado:'VICTORIA',ganador:{personaje:g,stats_combate:sg},perdedor:{personaje:pe,stats_combate:sp},
+      diferencia_puntaje:+diff.toFixed(2),tipo_victoria:margen,
+      resumen:`✨ ${g.nombre} (${g.raza}) venció a ${pe.nombre} (${pe.raza}) en una victoria ${margen}. Estilo: ${sg.estilo_combate}. Puntaje: ${sg.puntaje_final} vs ${sp.puntaje_final}.`};
+  }
+};
+
+['fuerza','agilidad','magia','conocimiento'].forEach(s=>{
+  document.getElementById(`f-${s}`).addEventListener('input',e=>document.getElementById(`v-${s}`).textContent=e.target.value);
+});
+
+function toast(msg,type='success'){const el=document.getElementById('toast');el.textContent=msg;el.className=`toast show ${type}`;setTimeout(()=>el.classList.remove('show'),3000);}
+function setTab(id){document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['arena','docs'][i]===id));document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.getElementById(`tab-${id}`).classList.add('active');}
+
+function renderChars(){
+  const chars=Object.values(db);
+  document.getElementById('char-count').textContent=`(${chars.length})`;
+  const list=document.getElementById('charList');
+  if(!chars.length){list.innerHTML='<div class="empty-state"><div class="icon">🏰</div>No hay personajes aún</div>';return;}
+  list.innerHTML=chars.map(c=>`
+    <div class="char-item">
+      <div class="char-avatar">${getEmoji(c.raza)}</div>
+      <div class="char-info">
+        <div class="char-name">${c.nombre}</div>
+        <div class="char-sub">${c.raza} · piel ${c.color_piel}</div>
+        <div class="char-stats-mini">
+          <span class="mini-badge">💪 ${c.fuerza}</span>
+          <span class="mini-badge">⚡ ${c.agilidad}</span>
+          <span class="mini-badge">✨ ${c.magia}</span>
+          <span class="mini-badge">📚 ${c.conocimiento}</span>
+        </div>
+      </div>
+      <div class="char-actions">
+        <button class="btn btn-edit" onclick="abrirEditar('${c.id}')">✎ Editar</button>
+        <button class="btn btn-red" onclick="eliminar('${c.id}')">✕</button>
+      </div>
+    </div>`).join('');
+  renderBattleSelects();
+}
+
+function renderBattleSelects(){
+  const chars=Object.values(db);
+  const opts='<option value="">— Elige un guerrero —</option>'+chars.map(c=>`<option value="${c.id}">${getEmoji(c.raza)} ${c.nombre}</option>`).join('');
+  document.getElementById('b-p1').innerHTML=opts;
+  document.getElementById('b-p2').innerHTML=opts;
+  updateFighters();
+}
+
+function updateFighters(){
+  const id1=document.getElementById('b-p1').value;
+  const id2=document.getElementById('b-p2').value;
+  const rFC=(el,id)=>{
+    if(id&&db[id]){const c=db[id];el.innerHTML=`<span class="avatar">${getEmoji(c.raza)}</span><span class="name">${c.nombre}</span><span class="race">${c.raza}</span>`;}
+    else el.innerHTML=`<span style="color:var(--muted);font-size:.85rem">Sin seleccionar</span>`;
+  };
+  rFC(document.getElementById('fc1'),id1);
+  rFC(document.getElementById('fc2'),id2);
+  document.getElementById('battleBtn').disabled=!(id1&&id2&&id1!==id2);
+  document.getElementById('battleResult').classList.remove('show');
+}
+
+function crearPersonaje(){
+  const nombre=document.getElementById('f-nombre').value.trim();
+  const raza=document.getElementById('f-raza').value;
+  const piel=document.getElementById('f-piel').value;
+  if(!nombre||!raza||!piel){toast('Completa todos los campos obligatorios','error');return;}
+  API.crearPersonaje({nombre,raza,color_piel:piel,fuerza:+document.getElementById('f-fuerza').value,agilidad:+document.getElementById('f-agilidad').value,magia:+document.getElementById('f-magia').value,conocimiento:+document.getElementById('f-conocimiento').value});
+  toast(`🌸 ${nombre} ha sido creado`);
+  document.getElementById('f-nombre').value='';
+  renderChars();
+}
+
+function eliminar(id){const n=API.eliminarPersonaje(id);toast(`${n} eliminado`);renderChars();}
+
+function abrirEditar(id){
+  const c=db[id];
+  document.getElementById('edit-id').value=id;
+  document.getElementById('edit-nombre').value=c.nombre;
+  document.getElementById('edit-raza').value=c.raza;
+  document.getElementById('edit-piel').value=c.color_piel;
+  ['fuerza','agilidad','magia','conocimiento'].forEach(s=>{
+    document.getElementById(`edit-${s}`).value=c[s];
+    document.getElementById(`ev-${s}`).textContent=c[s];
+  });
+  document.getElementById('editModal').classList.add('open');
+}
+function cerrarModal(e){if(e.target===document.getElementById('editModal'))document.getElementById('editModal').classList.remove('open');}
+function guardarEdicion(){
+  const id=document.getElementById('edit-id').value;
+  const data={nombre:document.getElementById('edit-nombre').value.trim(),raza:document.getElementById('edit-raza').value,color_piel:document.getElementById('edit-piel').value,fuerza:+document.getElementById('edit-fuerza').value,agilidad:+document.getElementById('edit-agilidad').value,magia:+document.getElementById('edit-magia').value,conocimiento:+document.getElementById('edit-conocimiento').value};
+  if(!data.nombre){toast('El nombre no puede estar vacío','error');return;}
+  API.actualizarPersonaje(id,data);
+  document.getElementById('editModal').classList.remove('open');
+  toast(`🌸 ${data.nombre} actualizado`);
+  renderChars();
+}
+
+function simularBatalla(){
+  const id1=document.getElementById('b-p1').value,id2=document.getElementById('b-p2').value;
+  const btn=document.getElementById('battleBtn');
+  btn.disabled=true;btn.textContent='✨ Calculando...';btn.classList.add('loading');
+  setTimeout(()=>{
+    btn.disabled=false;btn.textContent='✨ ¡INICIAR BATALLA!';btn.classList.remove('loading');
+    try{renderResult(API.simularBatalla(id1,id2));}catch(e){toast(e.message,'error');}
+  },800);
+}
+
+function renderResult(res){
+  const el=document.getElementById('resultInner');
+  if(res.resultado==='EMPATE'){
+    el.innerHTML=`<div class="result-tie"><div class="result-header">⚖️ ¡EMPATE!</div><p class="result-summary">Ambos guerreros caen al mismo tiempo. La batalla termina sin vencedor.</p></div>`;
+  } else {
+    const g=res.ganador,p=res.perdedor,sg=g.stats_combate,sp=p.stats_combate;
+    const maxS=Math.max(sg.poder_fisico,sg.poder_magico,sp.poder_fisico,sp.poder_magico,300);
+    el.innerHTML=`<div class="result-victory victory-flash">
+      <div class="result-header">🏆 Ganador: <span class="winner-name">${getEmoji(g.personaje.raza)} ${g.personaje.nombre}</span>
+        &nbsp;<span style="font-size:.7rem;color:var(--muted);font-family:'Playfair Display',serif;font-style:italic">Victoria ${res.tipo_victoria}</span></div>
+      <p class="result-summary">${res.resumen}</p>
+      <div class="combat-grid">
+        <div class="combat-stat-block">
+          <div class="victor-tag">GANADOR</div><h4>${g.personaje.nombre.toUpperCase()}</h4>
+          <div class="stat-line"><span>Puntaje Final</span><span class="score-big">${sg.puntaje_final}</span></div>
+          ${sb('Poder Físico',sg.poder_fisico,maxS,'bar-rose')}
+          ${sb('Poder Mágico',sg.poder_magico,maxS,'bar-lav')}
+          ${sb('Evasión',sg.evasion,40,'bar-mint')}
+          ${sb('Estrategia',sg.estrategia,30,'bar-peach')}
+          <div class="stat-line" style="margin-top:8px"><span>Estilo</span><span style="color:var(--rose-l)">${sg.estilo_combate==='mágico'?'✨ Mágico':'💪 Físico'}</span></div>
+        </div>
+        <div class="combat-stat-block">
+          <div class="loser-tag">DERROTADO</div><h4 style="color:var(--muted)">${p.personaje.nombre.toUpperCase()}</h4>
+          <div class="stat-line"><span>Puntaje Final</span><span class="score-big loser-score">${sp.puntaje_final}</span></div>
+          ${sb('Poder Físico',sp.poder_fisico,maxS,'bar-rose')}
+          ${sb('Poder Mágico',sp.poder_magico,maxS,'bar-lav')}
+          ${sb('Evasión',sp.evasion,40,'bar-mint')}
+          ${sb('Estrategia',sp.estrategia,30,'bar-peach')}
+          <div class="stat-line" style="margin-top:8px"><span>Estilo</span><span style="color:var(--muted)">${sp.estilo_combate==='mágico'?'✨ Mágico':'💪 Físico'}</span></div>
+        </div>
+      </div>
+    </div>`;
+  }
+  document.getElementById('battleResult').classList.add('show');
+}
+
+function sb(label,val,max,cls){
+  return `<div><div class="stat-line"><span>${label}</span><span>${val}</span></div><div class="stat-bar-wrap"><div class="stat-bar ${cls}" style="width:${Math.min(100,(val/max)*100).toFixed(1)}%"></div></div></div>`;
+}
+
+const endpoints=[
+  {method:'POST',path:'/personajes',desc:'Crear personaje',body:`{\n  "nombre": "Seraphina",\n  "color_piel": "rosado",\n  "raza": "Hada",\n  "fuerza": 55,\n  "agilidad": 90,\n  "magia": 95,\n  "conocimiento": 80\n}`},
+  {method:'GET',path:'/personajes',desc:'Listar personajes',body:`// Sin body\n// Respuesta:\n{ "total": 3, "personajes": [ {...}, {...} ] }`},
+  {method:'GET',path:'/personajes/{id}',desc:'Obtener por ID',body:`// Sin body\n// Respuesta: objeto del personaje completo`},
+  {method:'PUT',path:'/personajes/{id}',desc:'Actualizar personaje',body:`// Todos los campos son opcionales\n{\n  "magia": 99,\n  "agilidad": 85\n}`},
+  {method:'DELETE',path:'/personajes/{id}',desc:'Eliminar personaje',body:`// Sin body\n// Respuesta:\n{ "mensaje": "Personaje 'X' eliminado exitosamente" }`},
+  {method:'POST',path:'/batalla',desc:'Simular batalla',body:`{\n  "personaje1_id": "uuid-aqui",\n  "personaje2_id": "uuid-aqui"\n}\n\n// Respuesta:\n{\n  "resultado": "VICTORIA",\n  "ganador": { "personaje": {...}, "stats_combate": {...} },\n  "tipo_victoria": "aplastante",\n  "resumen": "✨ Seraphina venció a Drakon..."\n}`},
+];
+document.getElementById('endpointDocs').innerHTML=endpoints.map((ep,i)=>`
+  <div class="endpoint-doc">
+    <div class="endpoint-header" onclick="document.getElementById('doc-${i}').classList.toggle('open')">
+      <span class="method-badge m-${ep.method.toLowerCase()}">${ep.method}</span>
+      <span class="endpoint-path">${ep.path}</span>
+      <span class="endpoint-desc">${ep.desc}</span>
+    </div>
+    <div class="endpoint-body" id="doc-${i}"><pre>${ep.body}</pre></div>
+  </div>`).join('');
+
+renderChars();
+</script>
+</body>
+</html>
